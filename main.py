@@ -26,14 +26,20 @@ def entry_text() -> str:
     assert 1 <= len(text) <= MAX_CHARS, len(text)
     assert "vacation" in text, "judge checks the subject first"
     assert "note" in text and "email" in text, "setup and payoff both present"
+    assert text.encode("utf-8").decode("utf-8") == text, "round-trips as UTF-8"
+    assert text == text.strip() and "  " not in text, "no stray whitespace"
     return text
 
 
 def main() -> None:
     text = entry_text()
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+    # Write via a temp file in the same directory, then rename, so a
+    # reader never sees a half-written entry.
+    tmp_path = "/output/.entry.txt.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as handle:
         handle.write(text)
+    os.replace(tmp_path, "/output/entry.txt")
     print(f"{len(text)} chars, one line")
 
 
